@@ -1,6 +1,7 @@
 // Connects the page to the checker. The text box is the only state that matters:
 // every change re-reads it and redraws the results.
 
+import { followPointer } from './backdrop.js';
 import { checkIdentifier } from './check.js';
 import { checkList, holdErrors, LINE_BREAK, MAX_ENTRIES, summarise, toCsv } from './list.js';
 import { isBulkChange, lineAt } from './typing.js';
@@ -195,3 +196,4 @@ $('download').addEventListener('click', download);
 
 $('guide-example').append(...explainer(checkIdentifier('L17110MH1973PLC019786')));
 update(); // the browser may have restored text after a reload
+followPointer($('backdrop'));

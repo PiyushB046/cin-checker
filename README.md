@@ -45,6 +45,7 @@ pasted text → list.js → check.js → app.js → view.js → page
 | `src/list.js` | Splits pasted text, finds repeats, writes the CSV |
 | `src/typing.js` | Tells typing from pasting, and counts progress on a half-typed number |
 | `src/view.js` | Builds page elements |
+| `src/backdrop.js` | Moves the light in the background with the mouse |
 | `src/app.js` | Connects the text box, filters and results |
 | `scripts/check-register.js` | Runs the checker over a file of real CINs |
 
