@@ -42,6 +42,12 @@ test('long lists are capped, and the rest are counted', () => {
   assert.equal(skipped, 7);
 });
 
+test('the CSV carries the NIL caution', () => {
+  const csv = toCsv(run('U45201GJ1994NIL023650'));
+  assert.match(csv, /,Yes,/);
+  assert.match(csv, /Not recorded,.*Unusual/);
+});
+
 test('CSV is quoted and cannot run formulas', () => {
   const csv = toCsv(run('=HYPERLINK("http://x")\nReliance'));
   assert.match(csv, /"'=HYPERLINK\(""http:\/\/x""\)"/);

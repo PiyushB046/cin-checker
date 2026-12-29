@@ -70,27 +70,31 @@ export const STATE_MIX_UPS = {
   UA: ['UR', 'UT'],
 };
 
-const type = (label, detail, isPrivate = false, note) => ({ label, detail, isPrivate, note });
+// note: extra background, shown in Details. caution: shown on the result itself.
+const type = (label, detail, { isPrivate = false, note = null, caution = null } = {}) => ({ label, detail, isPrivate, note, caution });
 
 export const COMPANY_TYPES = {
-  PTC: type('Private', 'Private limited company', true),
+  PTC: type('Private', 'Private limited company', { isPrivate: true }),
   PLC: type('Public', 'Public limited company'),
-  OPC: type('One Person Company', 'Private company with a single member', true),
+  OPC: type('One Person Company', 'Private company with a single member', { isPrivate: true }),
   NPL: type('Not-for-profit', 'Section 8 company (formerly Section 25)'),
   GOI: type('Government (central)', 'Owned by the Government of India'),
   SGC: type('Government (state)', 'Owned by a state government'),
-  FTC: type('Private, foreign-owned', 'Private subsidiary of a foreign company', true),
-  FLC: type(
-    'Public, foreign-owned',
-    'Public subsidiary of a foreign company',
-    false,
-    'Many guides call FLC a “financial lease company”. The real FLC companies we checked are mostly Indian arms of foreign groups, such as BASF India, so we read it that way.',
-  ),
+  FTC: type('Private, foreign-owned', 'Private subsidiary of a foreign company', { isPrivate: true }),
+  FLC: type('Public, foreign-owned', 'Public subsidiary of a foreign company', {
+    note: 'Many guides call FLC a “financial lease company”. The real FLC companies we checked are mostly Indian arms of foreign groups, such as BASF India, so we read it that way.',
+  }),
   GAP: type('Public, by guarantee', 'Public company limited by guarantee, often an association'),
-  GAT: type('Private, by guarantee', 'Private company limited by guarantee, often an association', true),
+  GAT: type('Private, by guarantee', 'Private company limited by guarantee, often an association', { isPrivate: true }),
   ULL: type('Public, unlimited', 'Public company with unlimited liability'),
-  ULT: type('Private, unlimited', 'Private company with unlimited liability', true),
+  ULT: type('Private, unlimited', 'Private company with unlimited liability', { isPrivate: true }),
   PLN: type('Nidhi', 'Public company that saves and lends among its own members'),
+
+  // Not a real type, but MCA's data has it on at least one active company
+  // (U45201GJ1994NIL023650). Calling that CIN invalid would mislead people.
+  NIL: type('Not recorded', 'No company type in this CIN', {
+    caution: 'Unusual: this CIN has NIL where the company type should be. It can still belong to a real company, so check the current record.',
+  }),
 };
 
 export const TYPE_MIX_UPS = {

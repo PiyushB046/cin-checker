@@ -11,7 +11,7 @@ Paste a list of Indian company numbers (CINs) and LLP numbers (LLPINs), one per 
 
 It also suggests a fix when there is a clear one, marks repeats, and exports the results as a CSV.
 
-A pasted list is checked at once. While someone is typing, errors on that line wait until they pause for a second or move to another line.
+A pasted list is checked at once. While someone is typing, however slowly, the line shows only a neutral count, such as "14 of 21 characters" for a CIN or "5 of 7 characters" for an LLPIN. Errors appear once they move to another line or leave the box. A number that is already valid shows as valid straight away.
 
 Everything runs in the browser. The list is never sent anywhere.
 
@@ -41,7 +41,7 @@ pasted text → list.js → check.js → app.js → view.js → page
 | `src/industry.js` | Reads the industry code |
 | `src/check.js` | Checks and explains one number |
 | `src/list.js` | Splits pasted text, finds repeats, writes the CSV |
-| `src/typing.js` | Tells typing from pasting, so errors can wait |
+| `src/typing.js` | Tells typing from pasting, and counts progress on a half-typed number |
 | `src/view.js` | Builds page elements |
 | `src/app.js` | Connects the text box, filters and results |
 | `scripts/check-register.js` | Runs the checker over a file of real CINs |
@@ -50,11 +50,12 @@ pasted text → list.js → check.js → app.js → view.js → page
 
 We found no official public specification for the CIN, and online guides contradict each other. So the rules were tested against 120,000 real CINs from MCA company master data, published through data.gov.in.
 
-**Result: 12 of the 120,000 were rejected.**
+**Result: 11 of the 120,000 are rejected**, and none looks like a usable CIN.
 
 - Ten have an impossible year (`9999` or `9076`).
 - One has the state code `DH` and is named "Xyz Company Pvt Ltd", so it looks like test data.
-- One may be a genuine company: `U45201GJ1994NIL023650` is listed as active but has `NIL` where the company type should be.
+
+One more, `U45201GJ1994NIL023650`, is listed as active but has `NIL` where the company type should be. Calling it invalid would mislead people, so `NIL` is accepted, shown as "Not recorded", and marked as unusual.
 
 We then compared the state codes with two outside sources: [a count of 17,622 companies registered in October 2026](https://dev.to/datadaemon/how-many-companies-were-registered-in-india-in-october-2026-17622-new-companies-by-state-type-2h9b) and [a code list updated in November 2026](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html). Neither uses a code that is missing here.
 
@@ -71,13 +72,32 @@ The records changed several decisions:
 
 The industry code is marked "likely", because MCA has used two versions of the industry list and the CIN doesn't say which.
 
-## Limits
+## Validation limits
 
-- The 120,000 CINs are a subset, so a rare code could be missing. `SK` (Sikkim) is accepted but wasn't in the sample.
-- MCA publishes no list of codes, so a brand-new one is rejected until it is added to `src/codes.js`. The error names the exact code.
-- It checks the first 10,000 numbers and says how many it left out.
+**What "Valid" can't tell you**
+
+- It means the number is correctly formed. It doesn't prove that the company exists, is active, or is the one you meant.
+- A wrong digit often still makes a well-formed number, and nothing in a CIN or LLPIN reveals that.
+- The details come from the number itself. A CIN may not reflect a later change, so check the current record.
+- An LLPIN holds no state, year or listing status, so the page says so instead of guessing.
+
+**Where the rules could be wrong**
+
+- MCA publishes no list of codes that we could find. A brand-new state or company type code is rejected until it is added to `src/codes.js`. The error names the exact code.
+- The 120,000 CINs are a subset, so a rare code could be missing. `SK` (Sikkim) is accepted because guides list it, but we found no real CIN that uses it.
+- `NIL` is accepted on the strength of one real record. Every other unknown company type is rejected.
+- The LLPIN rule (three letters, then four digits) was not tested against a large set of real LLPINs.
+
+**What it doesn't check**
+
 - Foreign company numbers (FCRNs), PANs, GSTINs and DINs are recognised and named, but not checked.
-- The fonts load from Google Fonts. Without them the page uses system fonts.
+- Only the first 10,000 numbers are checked. The page says how many it left out.
+
+**What hasn't been tested**
+
+- Safari, Firefox and real phones. Phone layouts were tested at phone size in a desktop browser.
+
+The fonts load from Google Fonts. Without them the page uses system fonts.
 
 ## AI use
 

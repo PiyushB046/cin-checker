@@ -1,6 +1,8 @@
 // Builds page elements from checked entries. Pasted text is only ever set as
 // text, never as HTML.
 
+import { typingProgress } from './typing.js';
+
 const LOOKUP_URL = 'https://www.filesure.in/search?q=';
 let nextId = 0;
 
@@ -59,8 +61,10 @@ function typingRow(entry) {
   return el('li', { class: 'row' },
     lineNumber(entry),
     el('span', { class: 'number mono' }, shorten(entry.pasted)),
-    el('span', { class: 'result' }, el('span', { class: 'pill pill-wait' }, 'Typing…')),
-    el('p', { class: 'problems none' }, 'Checked when you pause or move to another line.'));
+    el('span', { class: 'result' }, el('span', { class: 'pill pill-wait' }, 'Typing')),
+    el('div', { class: 'problems' },
+      el('p', {}, typingProgress(entry.id)),
+      el('p', { class: 'none' }, 'Checked when you start a new line or leave the box.')));
 }
 
 const lineNumber = (entry) => el('span', { class: 'line' }, el('span', { class: 'line-word' }, 'Line '), String(entry.line));

@@ -37,6 +37,25 @@ test('every state and company type code is accepted', () => {
   for (const t of Object.keys(COMPANY_TYPES)) assert.equal(check(`U72900KA2015${t}086596`).valid, true, t);
 });
 
+test('NIL is accepted as “Not recorded”, with a caution', () => {
+  const r = check('U45201GJ1994NIL023650'); // a real, active company
+  assert.equal(r.valid, true);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(facts(r), ['Company', 'Unlisted', 'Gujarat', '1994', 'Not recorded']);
+  assert.match(r.caution, /Unusual.*NIL/);
+  assert.equal(check('l45201gj1994nil023650').type, 'Not recorded');
+});
+
+test('NIL excuses nothing else, and other unknown types are still rejected', () => {
+  assert.equal(check('U45201XX1994NIL023650').valid, false);
+  assert.equal(check('U45201GJ2094NIL023650').valid, false);
+  for (const type of ['XYZ', 'NUL', 'NLL', 'NIA', 'LTD', 'LLP', 'AAA']) {
+    const r = check(`U45201GJ1994${type}023650`);
+    assert.equal(r.valid, false, type);
+    assert.match(r.problems[0], new RegExp(`don’t recognise the code “${type}”`));
+  }
+});
+
 test('the industry reading depends on the year', () => {
   const industry = (cin) => check(cin).parts[1].meaning;
   assert.equal(industry('L17110MH1973PLC019786'), 'Likely textiles');

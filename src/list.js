@@ -53,7 +53,7 @@ function findIdentifiers(line) {
   return [cells.length === 1 ? cells[0] : whole];
 }
 
-/** Marks errors on the line being typed, so the page can wait to show them. */
+/** Marks errors on the line being typed, so the page shows progress instead. */
 export function holdErrors(entries, typingLine) {
   if (!typingLine) return entries;
   return entries.map((e) => (e.line === typingLine && !e.valid ? { ...e, typing: true, repeatOf: null } : e));

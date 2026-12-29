@@ -102,7 +102,7 @@ function checkCin(id, currentYear) {
   const type = COMPANY_TYPES[value.type];
   const caution = value.listing === 'L' && type.isPrivate
     ? `Unusual: it says listed, but ${value.type} is a private company type. A few real CINs are like this, so check the current record.`
-    : null;
+    : type.caution;
 
   return {
     kind: 'cin',
@@ -117,7 +117,7 @@ function checkCin(id, currentYear) {
     parts,
     problems: [],
     caution,
-    note: type.note ?? null,
+    note: type.note,
     suggestion: null,
   };
 }

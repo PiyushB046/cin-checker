@@ -3,7 +3,7 @@
 
 import { checkIdentifier } from './check.js';
 import { checkList, holdErrors, LINE_BREAK, MAX_ENTRIES, summarise, toCsv } from './list.js';
-import { isBulkChange, lineAt, PAUSE_MS } from './typing.js';
+import { isBulkChange, lineAt } from './typing.js';
 import { breakdown, el, row } from './view.js';
 
 const PAGE_SIZE = 100;
@@ -33,7 +33,8 @@ let shown = PAGE_SIZE;
 let typingLine = null; // the line whose errors are being held back
 let lastLength = 0;
 let redrawTimer;
-let pauseTimer;
+let pointerIsDown = false;
+let drawn = new Map(); // row elements on the page, by what they show
 
 const number = (n) => n.toLocaleString('en-IN');
 
@@ -42,7 +43,6 @@ function update() {
   const checked = checkList(list.value);
   entries = holdErrors(checked.entries, typingLine);
   lastLength = list.value.length;
-  shown = PAGE_SIZE;
 
   const has = entries.length > 0;
   document.body.classList.toggle('has-results', has);
@@ -65,6 +65,7 @@ function announce() {
 }
 
 function drawFilters(totals) {
+  const focused = $('filters').contains(document.activeElement) && document.activeElement.dataset.key;
   $('filters').replaceChildren(...FILTERS
     .filter(([key]) => key === 'all' || totals[key])
     .map(([key, label]) => el('button', {
@@ -74,18 +75,29 @@ function drawFilters(totals) {
         shown = PAGE_SIZE;
         drawFilters(totals);
         drawRows();
-        $('filters').querySelector(`[data-key="${key}"]`).focus();
       },
     }, label, el('span', { class: 'filter-count' }, number(totals[key])))));
+  if (focused) $('filters').querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
 }
 
 const visible = () => entries.filter(FILTERS.find(([key]) => key === filter)[2]);
 
 function drawRows() {
   const matching = visible();
-  $('rows').replaceChildren(...matching.slice(0, shown).map((e) => row(e, { onFix })));
+  const next = matching.slice(0, shown).map(keepOrBuild);
+  // Rows that still say the same thing stay in place, so an open Details, the
+  // keyboard focus and a click in progress all survive a redraw.
+  const keep = new Set(next);
+  for (const old of [...$('rows').children]) if (!keep.has(old)) old.remove();
+  next.forEach((node, i) => {
+    if ($('rows').children[i] !== node) $('rows').insertBefore(node, $('rows').children[i] ?? null);
+  });
+  drawn = new Map(next.map((node, i) => [rowKey(matching[i], i), node]));
   drawMore(matching.length);
 }
+
+const rowKey = (e, i) => JSON.stringify([i, e.line, e.pasted, Boolean(e.typing), e.repeatOf]);
+const keepOrBuild = (e, i) => drawn.get(rowKey(e, i)) ?? row(e, { onFix });
 
 function drawMore(total) {
   const left = total - shown;
@@ -94,12 +106,10 @@ function drawMore(total) {
 }
 
 function showMore() {
-  const matching = visible();
-  const next = matching.slice(shown, shown + PAGE_SIZE).map((e) => row(e, { onFix }));
+  const firstNew = shown;
   shown += PAGE_SIZE;
-  $('rows').append(...next);
-  drawMore(matching.length);
-  next[0]?.querySelector('button')?.focus({ preventScroll: true });
+  drawRows();
+  $('rows').children[firstNew]?.querySelector('button')?.focus({ preventScroll: true });
 }
 
 function onFix(entry) {
@@ -122,12 +132,12 @@ function download() {
 function setList(text) {
   list.value = text;
   filter = 'all';
+  shown = PAGE_SIZE;
   finishTyping();
 }
 
-/** Stop holding errors back, and show results for everything. */
+/** The line is finished: show its errors, if it has any. */
 function finishTyping() {
-  clearTimeout(pauseTimer);
   typingLine = null;
   update();
 }
@@ -137,31 +147,40 @@ const cursorLine = () => lineAt(list.value, list.selectionStart);
 list.addEventListener('input', (event) => {
   const line = cursorLine();
   const lineIsEmpty = !list.value.split(LINE_BREAK)[line - 1].trim();
+  const isBulk = isBulkChange(event.inputType, list.value.length - lastLength);
+  if (isBulk) shown = PAGE_SIZE;
   // A paste, or a new empty line after Enter: nothing is half-typed, so check now.
-  if (lineIsEmpty || isBulkChange(event.inputType, list.value.length - lastLength)) return finishTyping();
+  if (lineIsEmpty || isBulk) return finishTyping();
 
   typingLine = line;
   lastLength = list.value.length;
   clearTimeout(redrawTimer);
-  clearTimeout(pauseTimer);
   redrawTimer = setTimeout(update, REDRAW_MS);
-  pauseTimer = setTimeout(() => {
-    // Redraw only if something was held back: a redraw closes any open Details.
-    if (entries.some((e) => e.typing)) finishTyping();
-    else {
-      typingLine = null;
-      announce();
-    }
-  }, PAUSE_MS);
 });
 
-// Clicking or using the arrow keys to reach another line also ends the wait.
-for (const name of ['keyup', 'pointerup']) {
-  list.addEventListener(name, () => {
-    if (typingLine && cursorLine() !== typingLine) finishTyping();
-  });
+// However long someone pauses, errors wait until they leave the line...
+function finishIfLineLeft() {
+  if (typingLine && cursorLine() !== typingLine) finishTyping();
 }
+list.addEventListener('keyup', finishIfLineLeft);
+list.addEventListener('pointerup', finishIfLineLeft);
+document.addEventListener('selectionchange', finishIfLineLeft);
 
+// ...or leave the box. Switching to another window, perhaps to read the next
+// number, keeps the box active, so that doesn't count.
+list.addEventListener('blur', () => {
+  if (!typingLine || document.activeElement === list) return;
+  // Showing an error can move the page, so let a click land first.
+  if (pointerIsDown) document.addEventListener('pointerup', finishAfterClick, { once: true });
+  else finishAfterClick();
+});
+const finishAfterClick = () => setTimeout(() => {
+  if (typingLine && document.activeElement !== list) finishTyping();
+});
+document.addEventListener('pointerdown', () => { pointerIsDown = true; }, true);
+for (const name of ['pointerup', 'pointercancel']) {
+  document.addEventListener(name, () => { pointerIsDown = false; }, true);
+}
 $('example').addEventListener('click', () => setList(EXAMPLE));
 $('clear').addEventListener('click', () => {
   setList('');
