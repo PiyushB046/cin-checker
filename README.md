@@ -13,6 +13,8 @@ It also suggests a fix when there is a clear one, marks repeats, and exports the
 
 A pasted list is checked at once. While someone is typing, however slowly, the line shows only a neutral count, such as "14 of 21 characters" for a CIN or "5 of 7 characters" for an LLPIN. Errors appear once they move to another line or leave the box. A number that is already valid shows as valid straight away.
 
+A company name or address beside a number is ignored, but a mistake in the number itself is still shown. In rare cases, a word like `AA-24` in a name is checked instead of a badly damaged LLPIN.
+
 Everything runs in the browser. The list is never sent anywhere.
 
 **"Valid" means correctly formed.** We know of no check digit in a CIN, so no format check can prove that a company exists or is still active. For that, each valid result links to its record on FileSure.
@@ -50,16 +52,26 @@ pasted text → list.js → check.js → app.js → view.js → page
 
 We found no official public specification for the CIN, and online guides contradict each other. So the rules were tested against 120,000 real CINs from MCA company master data, published through data.gov.in.
 
-**Result: 11 of the 120,000 are rejected**, and none looks like a usable CIN.
+**Result: 11 of the 120,000 are rejected.** Three of them are marked active, so a rejected number could still belong to a real company.
 
-- Ten have an impossible year (`9999` or `9076`).
-- One has the state code `DH` and is named "Xyz Company Pvt Ltd", so it looks like test data.
+- Nine have the year `9999`, with no company name or date. Two are marked active. We can't verify them, so the error says `9999` isn't a real year and to check the official record.
+- One has the year `9076`, probably a typing mistake in the register.
+- One has the state code `DH`. It is marked active but named "Xyz Company Pvt Ltd", so it looks like test data.
 
 One more, `U45201GJ1994NIL023650`, is listed as active but has `NIL` where the company type should be. Calling it invalid would mislead people, so `NIL` is accepted, shown as "Not recorded", and marked as unusual.
 
 We then compared the state codes with two outside sources: [a count of 17,622 companies registered in October 2026](https://dev.to/datadaemon/how-many-companies-were-registered-in-india-in-october-2026-17622-new-companies-by-state-type-2h9b) and [a code list updated in November 2026](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html). Neither uses a code that is missing here.
 
-The records changed several decisions:
+The LLPIN rule (three letters, then four digits) was tested on 454,289 different real LLPINs. None that was printed correctly failed.
+
+| Source | LLPINs |
+|---|---|
+| [India Data Portal](https://ckandev.indiadataportal.com/dataset/company-registrations), from MCA monthly reports, 2016 to February 2026 | 452,622 |
+| Registrar strike-off notices republished by TaxGuru, not in the files above | 1,667 |
+
+Some misprinted or badly scanned numbers in the notices did fail, such as `AAB-709I` and `MR-4344`.
+
+The CIN records changed several decisions:
 
 | Common belief | What real records show | What the checker does |
 |---|---|---|
@@ -86,7 +98,17 @@ The industry code is marked "likely", because MCA has used two versions of the i
 - MCA publishes no list of codes that we could find. A brand-new state or company type code is rejected until it is added to `src/codes.js`. The error names the exact code.
 - The 120,000 CINs are a subset, so a rare code could be missing. `SK` (Sikkim) is accepted because guides list it, but we found no real CIN that uses it.
 - `NIL` is accepted on the strength of one real record. Every other unknown company type is rejected.
-- The LLPIN rule (three letters, then four digits) was not tested against a large set of real LLPINs.
+- An LLPIN is accepted with **any three letters**. Every one in the India Data Portal files starts with `A`, but a later series might not. So a misread number such as `PAC-1234`, or an address such as `CTS-1805`, passes as an LLPIN.
+- Only about 1,600 of the LLPINs tested are from before 2016, and none is from after February 2026.
+
+**Known wrong results**
+
+These are rare, and all involve a name or address on the same line as the number:
+
+- A word like `AA-24` in a company name can be checked instead of a damaged LLPIN that comes after it.
+- An address such as `CTS-1805` can show as an extra valid LLPIN. This happened on 17 of 120,000 CIN lines and 56 of 270,816 LLPIN lines that included addresses.
+- If an LLPIN has lost a letter and has an address beside it, part of the address can get its own row. This happened on about 0.5% of such lines.
+- An LLPIN typed with a space beside a name, such as `AAA 1234 Some Name`, is not recognised.
 
 **What it doesn't check**
 

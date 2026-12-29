@@ -5,6 +5,7 @@ import { readIndustry } from './industry.js';
 
 const CIN_LENGTH = 21;
 const EARLIEST_YEAR = 1850; // India's first companies law
+const PLACEHOLDER_YEAR = '9999'; // on a few nameless, undated records in MCA's data
 
 const CIN_PARTS = [
   { key: 'listing', label: 'Listing', length: 1, kind: 'letter' },
@@ -151,7 +152,8 @@ function readPart(spec, text, start, currentYear) {
     },
     year() {
       const year = Number(text);
-      if (year > currentYear) part.problem = `Year: ${text} (${at}) is in the future.`;
+      if (text === PLACEHOLDER_YEAR) part.problem = `Year: ${text} (${at}) isn’t a real year. Some older records seem to use it as a placeholder, so check the official record.`;
+      else if (year > currentYear) part.problem = `Year: ${text} (${at}) is in the future.`;
       else if (year < EARLIEST_YEAR) part.problem = `Year: ${text} (${at}) is before ${EARLIEST_YEAR}, when India got its first companies law.`;
       else part.meaning = `Incorporated in ${text}`;
     },

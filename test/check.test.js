@@ -37,6 +37,22 @@ test('every state and company type code is accepted', () => {
   for (const t of Object.keys(COMPANY_TYPES)) assert.equal(check(`U72900KA2015${t}086596`).valid, true, t);
 });
 
+test('9999 is rejected as a placeholder, not as a future year', () => {
+  const r = check('U99999MH9999PLC000648'); // marked active, but with no name or date
+  assert.equal(r.valid, false);
+  assert.equal(r.suggestion, null);
+  assert.deepEqual(r.problems, ['Year: 9999 (characters 9–12) isn’t a real year. Some older records seem to use it as a placeholder, so check the official record.']);
+});
+
+test('9076 and DH are still rejected with their own reasons', () => {
+  assert.deepEqual(check('U99999MP9076PTC326481').problems, ['Year: 9076 (characters 9–12) is in the future.']);
+  assert.deepEqual(check('U65191DH1888PLC000008').problems, ['State: we don’t recognise the code “DH” (characters 7–8).']);
+});
+
+test('any three letters are accepted in an LLPIN', () => {
+  for (const id of ['AAA-1234', 'PAC-1234', 'ZZZ-9999']) assert.equal(check(id).valid, true, id);
+});
+
 test('NIL is accepted as “Not recorded”, with a caution', () => {
   const r = check('U45201GJ1994NIL023650'); // a real, active company
   assert.equal(r.valid, true);
