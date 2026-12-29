@@ -75,7 +75,7 @@ test('finds lookalike characters and suggests a fix', () => {
 
 test('explains wrong codes, and only suggests fixes that work', () => {
   const cg = check('U80102CG2017OPC008204');
-  assert.match(cg.problems[0], /“CG” \(characters 7–8\).*Chhattisgarh is CT/);
+  assert.match(cg.problems[0], /don’t recognise the code “CG” \(characters 7–8\)\. Chhattisgarh is CT/);
   assert.equal(cg.suggestion, 'U80102CT2017OPC008204');
   assert.equal(check('U80102UK2024PTC008204').suggestion, 'U80102UT2024PTC008204');
   assert.equal(check('U80102UK2010PTC008204').suggestion, 'U80102UR2010PTC008204');

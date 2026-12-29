@@ -147,7 +147,7 @@ function readPart(spec, text, start, currentYear) {
     state() {
       const found = STATES[text];
       if (found) part.meaning = found.office ? `${found.name} (${found.office} office)` : found.name;
-      else part.problem = `State: “${text}” (${at}) is not a state code used in CINs.${hint(STATE_MIX_UPS[text], (c) => STATES[c].name)}`;
+      else part.problem = `State: we don’t recognise the code “${text}” (${at}).${hint(STATE_MIX_UPS[text], (c) => STATES[c].name)}`;
     },
     year() {
       const year = Number(text);
@@ -158,7 +158,7 @@ function readPart(spec, text, start, currentYear) {
     type() {
       const found = COMPANY_TYPES[text];
       if (found) part.meaning = found.detail;
-      else part.problem = `Company type: “${text}” (${at}) is not a company type used in CINs.${hint(TYPE_MIX_UPS[text], (c) => COMPANY_TYPES[c].detail)}`;
+      else part.problem = `Company type: we don’t recognise the code “${text}” (${at}).${hint(TYPE_MIX_UPS[text], (c) => COMPANY_TYPES[c].detail)}`;
     },
     registration() {
       part.meaning = 'Given by the Registrar of Companies';

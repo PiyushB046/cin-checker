@@ -3,6 +3,7 @@
 import { checkIdentifier, currentYearInIndia, tidy } from './check.js';
 
 export const MAX_ENTRIES = 10000;
+export const LINE_BREAK = /\r\n|[\n\r\u2028\u2029]/;
 
 const CIN_IN_TEXT = /(?<![A-Z\d])[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}(?![A-Z\d])/gi;
 const LLPIN_IN_TEXT = /(?<![A-Z\d-])[A-Z]{3}-\d{4}(?![A-Z\d-])/gi;
@@ -18,7 +19,7 @@ export function checkList(text, currentYear = currentYearInIndia()) {
   const firstSeen = new Map();
   let skipped = 0;
 
-  text.split(/\r\n|[\n\r\u2028\u2029]/).forEach((line, index) => {
+  text.split(LINE_BREAK).forEach((line, index) => {
     if (entries.length >= MAX_ENTRIES) {
       if (line.trim()) skipped += 1; // count only: reading every extra line is slow
       return;
@@ -52,12 +53,17 @@ function findIdentifiers(line) {
   return [cells.length === 1 ? cells[0] : whole];
 }
 
+/** Marks errors on the line being typed, so the page can wait to show them. */
+export function holdErrors(entries, typingLine) {
+  if (!typingLine) return entries;
+  return entries.map((e) => (e.line === typingLine && !e.valid ? { ...e, typing: true, repeatOf: null } : e));
+}
+
 export function summarise(entries) {
-  const valid = entries.filter((e) => e.valid).length;
   return {
     all: entries.length,
-    valid,
-    invalid: entries.length - valid,
+    valid: entries.filter((e) => e.valid).length,
+    invalid: entries.filter((e) => !e.valid && !e.typing).length,
     repeated: entries.filter((e) => e.repeatOf).length,
   };
 }

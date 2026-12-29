@@ -83,6 +83,7 @@ mark { padding: 1px 2px; border-radius: 3px; background: var(--bad-wash); color:
 .pill { display: inline-flex; gap: 5px; padding: 1px 9px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .pill-good { background: var(--good-wash); color: var(--good); }
 .pill-bad { background: var(--bad-wash); color: var(--bad); }
+.pill-wait { background: #eef0f3; color: var(--text); }
 
 .facts { grid-column: 4 / 9; }
 .fact-list { display: grid; grid-template-columns: 78px 84px minmax(110px, 1fr) 92px minmax(130px, 1.15fr); column-gap: 14px; font-size: 14px; color: var(--ink); }

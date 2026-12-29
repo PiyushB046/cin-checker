@@ -2,10 +2,12 @@
 // every change re-reads it and redraws the results.
 
 import { checkIdentifier } from './check.js';
-import { checkList, MAX_ENTRIES, summarise, toCsv } from './list.js';
+import { checkList, holdErrors, LINE_BREAK, MAX_ENTRIES, summarise, toCsv } from './list.js';
+import { isBulkChange, lineAt, PAUSE_MS } from './typing.js';
 import { breakdown, el, row } from './view.js';
 
 const PAGE_SIZE = 100;
+const REDRAW_MS = 150; // while typing, redraw at most this often
 const EXAMPLE = [
   'L17110MH1973PLC019786',
   'U72900KA2010PTC086596',
@@ -28,14 +30,18 @@ const list = $('list');
 let entries = [];
 let filter = 'all';
 let shown = PAGE_SIZE;
-let timer;
+let typingLine = null; // the line whose errors are being held back
+let lastLength = 0;
+let redrawTimer;
+let pauseTimer;
 
 const number = (n) => n.toLocaleString('en-IN');
 
 function update() {
-  clearTimeout(timer);
+  clearTimeout(redrawTimer);
   const checked = checkList(list.value);
-  entries = checked.entries;
+  entries = holdErrors(checked.entries, typingLine);
+  lastLength = list.value.length;
   shown = PAGE_SIZE;
 
   const has = entries.length > 0;
@@ -47,9 +53,15 @@ function update() {
 
   const totals = summarise(entries);
   if (!totals[filter]) filter = 'all';
-  $('status').textContent = has ? `${number(totals.all)} checked. ${number(totals.valid)} valid, ${number(totals.invalid)} not valid.` : '';
+  if (!typingLine) announce();
   drawFilters(totals);
   drawRows();
+}
+
+/** Tells screen readers the totals, once typing has stopped. */
+function announce() {
+  const { all, valid, invalid } = summarise(entries);
+  $('status').textContent = all ? `${number(all)} checked. ${number(valid)} valid, ${number(invalid)} not valid.` : '';
 }
 
 function drawFilters(totals) {
@@ -91,16 +103,17 @@ function showMore() {
 }
 
 function onFix(entry) {
-  const lines = list.value.split(/\r\n|[\n\r\u2028\u2029]/);
+  const lines = list.value.split(LINE_BREAK);
   const index = entry.line - 1;
   lines[index] = lines[index].replace(entry.pasted, () => entry.suggestion);
   list.value = lines.join('\n');
-  update();
+  finishTyping();
   $('status').textContent = `Line ${entry.line} changed to ${entry.suggestion}.`;
   $('filters').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 
 function download() {
+  if (typingLine) finishTyping();
   const url = URL.createObjectURL(new Blob([toCsv(visible())], { type: 'text/csv;charset=utf-8' }));
   el('a', { href: url, download: 'cin-check.csv' }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -109,13 +122,46 @@ function download() {
 function setList(text) {
   list.value = text;
   filter = 'all';
+  finishTyping();
+}
+
+/** Stop holding errors back, and show results for everything. */
+function finishTyping() {
+  clearTimeout(pauseTimer);
+  typingLine = null;
   update();
 }
 
-list.addEventListener('input', () => {
-  clearTimeout(timer);
-  timer = setTimeout(update, 150);
+const cursorLine = () => lineAt(list.value, list.selectionStart);
+
+list.addEventListener('input', (event) => {
+  const line = cursorLine();
+  const lineIsEmpty = !list.value.split(LINE_BREAK)[line - 1].trim();
+  // A paste, or a new empty line after Enter: nothing is half-typed, so check now.
+  if (lineIsEmpty || isBulkChange(event.inputType, list.value.length - lastLength)) return finishTyping();
+
+  typingLine = line;
+  lastLength = list.value.length;
+  clearTimeout(redrawTimer);
+  clearTimeout(pauseTimer);
+  redrawTimer = setTimeout(update, REDRAW_MS);
+  pauseTimer = setTimeout(() => {
+    // Redraw only if something was held back: a redraw closes any open Details.
+    if (entries.some((e) => e.typing)) finishTyping();
+    else {
+      typingLine = null;
+      announce();
+    }
+  }, PAUSE_MS);
 });
+
+// Clicking or using the arrow keys to reach another line also ends the wait.
+for (const name of ['keyup', 'pointerup']) {
+  list.addEventListener(name, () => {
+    if (typingLine && cursorLine() !== typingLine) finishTyping();
+  });
+}
+
 $('example').addEventListener('click', () => setList(EXAMPLE));
 $('clear').addEventListener('click', () => {
   setList('');

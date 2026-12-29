@@ -1,6 +1,7 @@
 // Code tables for characters 7-8 (state) and 13-15 (company type) of a CIN.
-// MCA publishes no specification we could find, so every code here except SK
-// was confirmed on real company records. See "Where the rules come from" in README.md.
+// MCA publishes no list we could find, so every code here except SK was
+// confirmed on real company records, then compared with two outside sources.
+// See "Where the rules come from" in README.md.
 
 const state = (name, office) => ({ name, office });
 

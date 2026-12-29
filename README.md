@@ -11,6 +11,8 @@ Paste a list of Indian company numbers (CINs) and LLP numbers (LLPINs), one per 
 
 It also suggests a fix when there is a clear one, marks repeats, and exports the results as a CSV.
 
+A pasted list is checked at once. While someone is typing, errors on that line wait until they pause for a second or move to another line.
+
 Everything runs in the browser. The list is never sent anywhere.
 
 **"Valid" means correctly formed.** We know of no check digit in a CIN, so no format check can prove that a company exists or is still active. For that, each valid result links to its record on FileSure.
@@ -39,6 +41,7 @@ pasted text → list.js → check.js → app.js → view.js → page
 | `src/industry.js` | Reads the industry code |
 | `src/check.js` | Checks and explains one number |
 | `src/list.js` | Splits pasted text, finds repeats, writes the CSV |
+| `src/typing.js` | Tells typing from pasting, so errors can wait |
 | `src/view.js` | Builds page elements |
 | `src/app.js` | Connects the text box, filters and results |
 | `scripts/check-register.js` | Runs the checker over a file of real CINs |
@@ -47,7 +50,13 @@ pasted text → list.js → check.js → app.js → view.js → page
 
 We found no official public specification for the CIN, and online guides contradict each other. So the rules were tested against 120,000 real CINs from MCA company master data, published through data.gov.in.
 
-**Result: 12 of the 120,000 were rejected, and all 12 look like junk entries**, such as the year `9999`.
+**Result: 12 of the 120,000 were rejected.**
+
+- Ten have an impossible year (`9999` or `9076`).
+- One has the state code `DH` and is named "Xyz Company Pvt Ltd", so it looks like test data.
+- One may be a genuine company: `U45201GJ1994NIL023650` is listed as active but has `NIL` where the company type should be.
+
+We then compared the state codes with two outside sources: [a count of 17,622 companies registered in October 2026](https://dev.to/datadaemon/how-many-companies-were-registered-in-india-in-october-2026-17622-new-companies-by-state-type-2h9b) and [a code list updated in November 2026](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html). Neither uses a code that is missing here.
 
 The records changed several decisions:
 
@@ -65,7 +74,7 @@ The industry code is marked "likely", because MCA has used two versions of the i
 ## Limits
 
 - The 120,000 CINs are a subset, so a rare code could be missing. `SK` (Sikkim) is accepted but wasn't in the sample.
-- New codes must be added to `src/codes.js`. MCA added five in 2026.
+- MCA publishes no list of codes, so a brand-new one is rejected until it is added to `src/codes.js`. The error names the exact code.
 - It checks the first 10,000 numbers and says how many it left out.
 - Foreign company numbers (FCRNs), PANs, GSTINs and DINs are recognised and named, but not checked.
 - The fonts load from Google Fonts. Without them the page uses system fonts.

@@ -47,3 +47,14 @@ test('CSV is quoted and cannot run formulas', () => {
   assert.match(csv, /"'=HYPERLINK\(""http:\/\/x""\)"/);
   assert.equal(csv.trim().split('\r\n').length, 3);
 });
+
+test('500 mixed lines come back in order with the right totals', () => {
+  const lines = Array.from({ length: 500 }, (_, i) => {
+    const serial = String(i + 1).padStart(6, '0');
+    return i % 10 === 9 ? `U72900XX2010PTC${serial}` : `U72900KA2010PTC${serial}`;
+  });
+  const list = run(lines.join('\n'));
+  assert.deepEqual(summarise(list), { all: 500, valid: 450, invalid: 50, repeated: 0 });
+  assert.equal(list[499].line, 500);
+  assert.match(list[499].problems[0], /“XX”/);
+});

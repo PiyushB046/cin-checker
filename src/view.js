@@ -30,6 +30,7 @@ function partProblem({ label, problem }) {
 }
 
 export function row(entry, { onFix }) {
+  if (entry.typing) return typingRow(entry);
   const detailId = `detail-${(nextId += 1)}`;
   const hasDetail = entry.valid || entry.parts.length > 1;
   const detail = hasDetail && el('div', { class: 'detail', id: detailId, hidden: true });
@@ -46,7 +47,7 @@ export function row(entry, { onFix }) {
   }, 'Details');
 
   return el('li', { class: entry.valid ? 'row' : 'row row-bad' },
-    el('span', { class: 'line' }, el('span', { class: 'line-word' }, 'Line '), String(entry.line)),
+    lineNumber(entry),
     el('span', { class: 'number mono' }, number(entry)),
     el('span', { class: 'result' }, entry.valid ? pill('good', 'Valid') : pill('bad', 'Not valid')),
     entry.valid ? facts(entry) : problems(entry, onFix),
@@ -54,9 +55,21 @@ export function row(entry, { onFix }) {
     detail);
 }
 
+function typingRow(entry) {
+  return el('li', { class: 'row' },
+    lineNumber(entry),
+    el('span', { class: 'number mono' }, shorten(entry.pasted)),
+    el('span', { class: 'result' }, el('span', { class: 'pill pill-wait' }, 'Typing…')),
+    el('p', { class: 'problems none' }, 'Checked when you pause or move to another line.'));
+}
+
+const lineNumber = (entry) => el('span', { class: 'line' }, el('span', { class: 'line-word' }, 'Line '), String(entry.line));
+
+const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}…` : text);
+
 function number(entry) {
   if (entry.valid) return entry.id;
-  if (entry.parts.length < 2) return entry.pasted.length > 60 ? `${entry.pasted.slice(0, 60)}…` : entry.pasted;
+  if (entry.parts.length < 2) return shorten(entry.pasted);
   return entry.parts.flatMap(markWrong);
 }
 
