@@ -196,4 +196,8 @@ $('download').addEventListener('click', download);
 
 $('guide-example').append(...explainer(checkIdentifier('L17110MH1973PLC019786')));
 update(); // the browser may have restored text after a reload
+if (location.hash === '#example') { // the introduction page's "See an example"
+  history.replaceState(null, '', location.pathname); // so a reload doesn't bring it back
+  if (!list.value) setList(EXAMPLE);
+}
 followPointer($('backdrop'));

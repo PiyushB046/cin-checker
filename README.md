@@ -39,6 +39,8 @@ pasted text → list.js → check.js → app.js → view.js → page
 
 | File | Job |
 |---|---|
+| `index.html` | Introduction page, shown first |
+| `check.html` | The checker |
 | `src/codes.js` | State and company type codes |
 | `src/industry.js` | Reads the industry code |
 | `src/check.js` | Checks and explains one number |
@@ -46,6 +48,7 @@ pasted text → list.js → check.js → app.js → view.js → page
 | `src/typing.js` | Tells typing from pasting, and counts progress on a half-typed number |
 | `src/view.js` | Builds page elements |
 | `src/backdrop.js` | Moves the light in the background with the mouse |
+| `src/intro.js` | Starts the background on the introduction page |
 | `src/app.js` | Connects the text box, filters and results |
 | `scripts/check-register.js` | Runs the checker over a file of real CINs |
 
