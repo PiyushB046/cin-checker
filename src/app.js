@@ -4,7 +4,7 @@
 import { checkIdentifier } from './check.js';
 import { checkList, holdErrors, LINE_BREAK, MAX_ENTRIES, summarise, toCsv } from './list.js';
 import { isBulkChange, lineAt } from './typing.js';
-import { breakdown, el, row } from './view.js';
+import { el, explainer, row } from './view.js';
 
 const PAGE_SIZE = 100;
 const REDRAW_MS = 150; // while typing, redraw at most this often
@@ -48,6 +48,7 @@ function update() {
   document.body.classList.toggle('has-results', has);
   $('results').hidden = !has;
   $('clear').hidden = !list.value;
+  $('try').hidden = Boolean(list.value); // it would replace what they typed
   $('limit').hidden = !checked.skipped;
   $('limit').textContent = `Only the first ${number(MAX_ENTRIES)} numbers are checked. About ${number(checked.skipped)} more were left out, so check those separately.`;
 
@@ -181,7 +182,10 @@ document.addEventListener('pointerdown', () => { pointerIsDown = true; }, true);
 for (const name of ['pointerup', 'pointercancel']) {
   document.addEventListener(name, () => { pointerIsDown = false; }, true);
 }
-$('example').addEventListener('click', () => setList(EXAMPLE));
+$('example').addEventListener('click', () => {
+  setList(EXAMPLE);
+  $('results-title').focus({ preventScroll: true }); // the button has just gone
+});
 $('clear').addEventListener('click', () => {
   setList('');
   list.focus();
@@ -189,5 +193,5 @@ $('clear').addEventListener('click', () => {
 $('more').addEventListener('click', showMore);
 $('download').addEventListener('click', download);
 
-$('guide-example').append(breakdown(checkIdentifier('L17110MH1973PLC019786')));
+$('guide-example').append(...explainer(checkIdentifier('L17110MH1973PLC019786')));
 update(); // the browser may have restored text after a reload

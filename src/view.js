@@ -25,6 +25,27 @@ export function breakdown(entry) {
       el('dd', {}, part.problem ? partProblem(part) : part.meaning))));
 }
 
+/** A number in large type. Each part links to its line in the breakdown below. */
+export function explainer(entry) {
+  const list = breakdown(entry);
+  const lines = [...list.children];
+  const links = entry.parts.map((part, i) => {
+    lines[i].id = `part-${part.key}`;
+    const show = () => [links, lines].forEach((group) => group.forEach((node, j) => node.classList.toggle('is-shown', i === j)));
+    return el('a', {
+      href: `#part-${part.key}`,
+      'aria-label': `${part.text}. ${part.label}: ${part.meaning}`,
+      onfocus: show,
+      onpointerenter: show,
+      onclick(event) {
+        event.preventDefault(); // the line is already in view, so don't jump the page
+        show();
+      },
+    }, part.text);
+  });
+  return [el('div', { class: 'big-fit' }, el('p', { class: 'big-number mono' }, links)), list];
+}
+
 // The part's name is already beside it, so drop it from the start of the message.
 function partProblem({ label, problem }) {
   const text = problem.startsWith(`${label}: `) ? problem.slice(label.length + 2) : problem;

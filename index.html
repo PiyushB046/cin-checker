@@ -13,29 +13,33 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="bar">
+    <div class="bar-inner">CIN and LLPIN checker</div>
+  </header>
   <main>
-    <header class="intro">
-      <h1>CIN and LLPIN checker</h1>
-      <p>Paste your list. See which numbers are valid, what’s wrong with the rest, and what each one says about the company.</p>
-    </header>
+    <div class="intro">
+      <h1>Check a list of company numbers</h1>
+      <p>Paste your CINs and LLPINs. See which are valid, what’s wrong with the rest, and what each one says about the company.</p>
+    </div>
 
     <div class="workspace">
       <section class="entry" aria-labelledby="list-label">
         <div class="entry-head">
           <label id="list-label" for="list">Your list, one per line</label>
-          <div class="entry-actions">
-            <button type="button" class="link" id="example">Try an example</button>
-            <button type="button" class="link" id="clear" hidden>Clear</button>
-          </div>
+          <button type="button" class="link" id="clear" hidden>Clear</button>
         </div>
         <textarea id="list" rows="9" spellcheck="false" autocomplete="off" autocapitalize="characters" wrap="off"
           aria-describedby="privacy" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
         <p class="quiet" id="privacy">Checked in your browser as you type. Your list isn’t sent anywhere.</p>
+        <div class="try" id="try">
+          <button type="button" class="button button-main" id="example">Try an example</button>
+          <span>New here? See it work on six sample numbers.</span>
+        </div>
       </section>
 
       <aside class="guide" id="guide" aria-labelledby="guide-title">
         <h2 id="guide-title">What a CIN tells you</h2>
-        <p class="quiet">This one belongs to Reliance Industries.</p>
+        <p class="quiet">This one belongs to Reliance Industries. Select a part to see what it means.</p>
         <div id="guide-example"></div>
         <p class="quiet">An LLPIN, like <span class="mono">AAA-1234</span>, is just a serial number. It has no state or year in it.</p>
       </aside>
@@ -45,19 +49,27 @@
 
     <section id="results" aria-labelledby="results-title" hidden>
       <div class="results-head">
-        <h2 id="results-title">Results</h2>
+        <h2 id="results-title" tabindex="-1">Results</h2>
         <div class="filters" id="filters" role="group" aria-label="Show"></div>
         <button type="button" class="button" id="download">Download CSV</button>
       </div>
       <p class="limit" id="limit" hidden></p>
+      <div class="table">
       <div class="columns" aria-hidden="true">
         <span>Line</span><span>Number</span><span>Result</span><span>Entity</span><span>Listing</span><span>State</span><span>Year</span><span>Type</span><span></span>
       </div>
       <ol id="rows"></ol>
+      </div>
+      <p class="caveat"><strong>“Valid” only means the format is correct.</strong> It doesn’t mean the company is actually registered. To check that, open Details and look it up on FileSure.</p>
       <button type="button" class="button more" id="more" hidden></button>
-      <p class="quiet caveat">“Valid” means the number is correctly formed. It doesn’t prove the company exists or is still active. Open Details to look it up on FileSure.</p>
     </section>
   </main>
+  <footer class="foot">
+    <div class="foot-inner">
+      <span>An independent project, not an official FileSure page.</span>
+      <a href="https://github.com/PiyushB046/cin-checker">Code on GitHub</a>
+    </div>
+  </footer>
   <noscript><p class="noscript">This checker needs JavaScript. Please turn it on and reload.</p></noscript>
   <script type="module" src="src/app.js"></script>
 </body>
