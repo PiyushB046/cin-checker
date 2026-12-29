@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN and LLPIN checker</title>
+  <meta name="description" content="Paste a list of Indian CINs and LLPINs. See which are valid, what is wrong with the rest, and what each number says.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23864d94'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>CIN and LLPIN checker</h1>
+      <p>Paste your list. See which numbers are valid, what’s wrong with the rest, and what each one says about the company.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="entry" aria-labelledby="list-label">
+        <div class="entry-head">
+          <label id="list-label" for="list">Your list, one per line</label>
+          <div class="entry-actions">
+            <button type="button" class="link" id="example">Try an example</button>
+            <button type="button" class="link" id="clear" hidden>Clear</button>
+          </div>
+        </div>
+        <textarea id="list" rows="9" spellcheck="false" autocomplete="off" autocapitalize="characters" wrap="off"
+          aria-describedby="privacy" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+        <p class="quiet" id="privacy">Checked in your browser as you type. Your list isn’t sent anywhere.</p>
+      </section>
+
+      <aside class="guide" id="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">What a CIN tells you</h2>
+        <p class="quiet">This one belongs to Reliance Industries.</p>
+        <div id="guide-example"></div>
+        <p class="quiet">An LLPIN, like <span class="mono">AAA-1234</span>, is just a serial number. It has no state or year in it.</p>
+      </aside>
+    </div>
+
+    <p id="status" class="sr-only" role="status"></p>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <h2 id="results-title">Results</h2>
+        <div class="filters" id="filters" role="group" aria-label="Show"></div>
+        <button type="button" class="button" id="download">Download CSV</button>
+      </div>
+      <p class="limit" id="limit" hidden></p>
+      <div class="columns" aria-hidden="true">
+        <span>Line</span><span>Number</span><span>Result</span><span>Entity</span><span>Listing</span><span>State</span><span>Year</span><span>Type</span><span></span>
+      </div>
+      <ol id="rows"></ol>
+      <button type="button" class="button more" id="more" hidden></button>
+      <p class="quiet caveat">“Valid” means the number is correctly formed. It doesn’t prove the company exists or is still active. Open Details to look it up on FileSure.</p>
+    </section>
+  </main>
+  <noscript><p class="noscript">This checker needs JavaScript. Please turn it on and reload.</p></noscript>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
