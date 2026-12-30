@@ -28,6 +28,10 @@ npm start     # needs Python; then open http://localhost:4180
 npm test      # needs Node 20 or newer
 ```
 
+If your computer calls Python `python3`, as most Macs do, run `python3 -m http.server 4180` instead of `npm start`.
+
+GitHub runs the tests on every push (`.github/workflows/test.yml`).
+
 ## How it is built
 
 Plain HTML, CSS and JavaScript modules, with no dependencies. The checking code knows nothing about the page, so it can be tested alone or reused, for example behind an API.

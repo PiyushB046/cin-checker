@@ -21,7 +21,7 @@ export function el(tag, props = {}, ...children) {
 export function breakdown(entry) {
   return el('dl', { class: `breakdown breakdown-${entry.parts.length}` },
     entry.parts.map((part) => el('div', { class: part.problem ? 'part part-bad' : 'part' },
-      el('dt', {}, el('span', { class: 'mono code' }, part.text || '–'), el('span', { class: 'part-label' }, part.label)),
+      el('dt', {}, el('span', { class: 'mono code' }, shorten(part.text) || '–'), el('span', { class: 'part-label' }, part.label)),
       el('dd', {}, part.problem ? partProblem(part) : part.meaning))));
 }
 
@@ -60,12 +60,13 @@ export function row(entry, { onFix }) {
 
   const toggle = hasDetail && el('button', {
     type: 'button', class: 'link toggle', 'aria-expanded': 'false', 'aria-controls': detailId,
-    'aria-label': `Details for ${entry.id}`,
+    'aria-label': `Details for ${shorten(entry.id)}`,
     onclick() {
       if (!detail.childNodes.length) detail.append(...detailContent(entry));
       detail.hidden = !detail.hidden;
       toggle.setAttribute('aria-expanded', String(!detail.hidden));
       toggle.textContent = detail.hidden ? 'Details' : 'Close';
+      toggle.setAttribute('aria-label', `${toggle.textContent}${detail.hidden ? '' : ' details'} for ${shorten(entry.id)}`);
     },
   }, 'Details');
 
@@ -90,6 +91,7 @@ function typingRow(entry) {
 
 const lineNumber = (entry) => el('span', { class: 'line' }, el('span', { class: 'line-word' }, 'Line '), String(entry.line));
 
+/** Keeps a very long paste from filling the page. The CSV still has all of it. */
 const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}…` : text);
 
 function number(entry) {
@@ -101,7 +103,7 @@ function number(entry) {
 /** Highlights only the wrong characters when they are known, else the whole part. */
 function markWrong({ text, problem, wrongAt }) {
   if (!problem) return text;
-  if (!wrongAt) return el('mark', {}, text || '_');
+  if (!wrongAt) return el('mark', {}, shorten(text) || '_');
   return [...text].map((c, i) => (wrongAt.includes(i) ? el('mark', {}, c) : c));
 }
 
