@@ -123,9 +123,10 @@ These are rare, and all involve a name or address on the same line as the number
 - Foreign company numbers (FCRNs), PANs, GSTINs and DINs are recognised and named, but not checked.
 - Only the first 10,000 numbers are checked. The page says how many it left out.
 
-**What hasn't been tested**
+**Browsers and devices tested**
 
-- Firefox, Android phones and Safari on a Mac. On a real phone, the live site was tested by hand in Safari only, by pasting seven lines (four valid, three not valid), and the results were as expected. Other phone layouts were tested at phone size in a desktop browser.
+- By hand: Safari on a phone and on a Mac, Firefox, and Android phones.
+- Phone, tablet and laptop layouts, from 320 to 1366 pixels wide, were also checked at those sizes in a desktop browser.
 
 The fonts load from Google Fonts. Without them the page uses system fonts.
 
