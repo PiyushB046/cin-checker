@@ -121,7 +121,7 @@ These are rare, and all involve a name or address on the same line as the number
 
 **What hasn't been tested**
 
-- Safari, Firefox and real phones. Phone layouts were tested at phone size in a desktop browser.
+- Firefox, Android phones and Safari on a Mac. On a real phone, the live site was tested by hand in Safari only, by pasting seven lines (four valid, three not valid), and the results were as expected. Other phone layouts were tested at phone size in a desktop browser.
 
 The fonts load from Google Fonts. Without them the page uses system fonts.
 
