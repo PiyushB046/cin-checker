@@ -132,4 +132,4 @@ The fonts load from Google Fonts. Without them the page uses system fonts.
 
 ## AI use
 
-Built with Claude Code. The full, unedited chats are in `ai-chats/`. During research we also read the public READMEs of other CIN checkers. No code was taken from them.
+Built with Claude Code. The full, unedited chat is in [`ai-chats/claude-code-chat.md`](ai-chats/claude-code-chat.md). For easier reading, [`ai-chats/conversation-only.md`](ai-chats/conversation-only.md) has just the prompts and replies from it, word for word, without the tool calls and results. During research we also read the public READMEs of other CIN checkers. No code was taken from them.
